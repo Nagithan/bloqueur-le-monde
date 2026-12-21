@@ -36,7 +36,7 @@ try {
       window.blmBenchmarkStart = performance.now(); list.replaceChildren(fragment);
     }, run);
     await page.waitForFunction(() => {
-      if (document.querySelectorAll('[data-blm-hidden-leaf]').length === 1000) { window.blmBenchmarkEnd = performance.now(); return true; }
+      if (document.querySelectorAll('[data-blm-hidden-thread]').length === 1000) { window.blmBenchmarkEnd = performance.now(); return true; }
       return false;
     });
     samples.push(await page.evaluate(() => Math.round(window.blmBenchmarkEnd - window.blmBenchmarkStart)));

@@ -78,21 +78,19 @@ Afficher un retour discret : « Les commentaires de [pseudonyme] sont masqués. 
 
 Pour un auteur déjà masqué par la communauté, la corbeille dans le gestionnaire crée une exception personnelle. Il ne suffit pas de supprimer une entrée de la liste personnelle : l’exception doit empêcher le retour du masquage communautaire.
 
-## 5. Masquage, réponses et compteur
+## 5. Masquage et réponses
 
 ### 5.1. Ce qui disparaît
 
 Masquer réellement le contenu propre au commentaire, son auteur et ses actions, en retirant ces éléments de l’affichage et de l’arbre d’accessibilité. Une baisse d’opacité ne répond pas au besoin.
 
-Les réponses d’autres auteurs restent accessibles. Il est donc interdit de masquer aveuglément le conteneur racine d’un fil si celui-ci contient aussi leurs réponses. Ne pas ajouter de repère ni de commande de révélation pour les commentaires masqués.
+Le commentaire masqué disparaît avec toutes ses réponses directes et imbriquées, que leurs auteurs soient bloqués ou non. Son bouton de dépliage disparaît avec lui, ainsi que les séparateurs qui ne délimitent plus deux commentaires visibles.
 
-Le masquage ne supprime pas un brouillon de réponse en cours. La restauration rétablit les éléments et interactions natifs. L’état de la page doit pouvoir être restauré même si le site a remplacé certains nœuds entre-temps.
+Un brouillon de réponse est masqué avec le fil et réapparaît à sa restauration. La restauration rétablit les éléments et interactions natifs en tenant compte des blocages encore actifs. L’état de la page doit pouvoir être restauré même si le site a remplacé certains nœuds entre-temps.
 
-### 5.2. Compteur dans le composant existant
+### 5.2. Accueil de la discussion
 
-Remplacer le contenu du message de bienvenue du Monde, identifié par son composant et jamais par son texte. Afficher uniquement « 7 commentaires masqués · 2 commentateurs », avec les classes typographiques natives. Ne pas ajouter de panneau si le composant manque. La désactivation restaure le contenu d’origine.
-
-Compter les commentaires distincts actuellement chargés dans la discussion active, réponses comprises, en dédupliquant les identifiants. Le compteur est recalculé après chargement, tri, réponses, préférences et navigation ; il peut afficher zéro et ne modifie pas le total natif. Les réponses non chargées et les autres articles restent hors du calcul. Aucun bouton de gestion ou de révélation n’accompagne le compteur.
+Laisser le message d’accueil et les compteurs du Monde en place. Le filtrage n’ajoute aucun compteur, état de la liste, encart ou bouton de révélation dans la discussion.
 
 ## 6. Réglages et gestion des commentateurs
 
@@ -184,17 +182,17 @@ Limiter l’apparition fugace d’un commentaire destiné à être masqué. Un c
 | R02 | Confirmation annulée ou fermée par Échap | Aucune préférence changée, focus restitué. |
 | R03 | Blocage confirmé | Écriture réussie, tous les commentaires correspondants déjà chargés sont masqués, retour avec annulation. |
 | R04 | Auteur masqué chargé après ouverture ou pagination | Son commentaire est masqué sans rechargement. |
-| R05 | Tri, réouverture ou remplacement du DOM | Pas de doublon, choix et compteur cohérents. |
-| R06 | Parent masqué et réponses d’autres auteurs | Réponses conservées ; aucun contenu du parent révélé par erreur. |
+| R05 | Tri, réouverture ou remplacement du DOM | Le choix de filtrage s’applique sans doublon de commandes. |
+| R06 | Parent masqué et réponses d’autres auteurs | Toutes les réponses directes et imbriquées disparaissent avec le parent. |
 | R07 | Auteur homonyme ou pseudonyme proche | Correspondance conforme au mode annoncé ; aucun filtrage partiel. |
 | R08 | Corbeille sur une entrée communautaire | Commentaires restaurés immédiatement et exception conservée après mise à jour. |
 | R09 | Désactivation de la communauté | Seules les règles personnelles continuent à masquer. |
 | R10 | Nouvelle liste communautaire | Ajouts/retraits appliqués selon réglages ; choix personnels inchangés ; diff consultable. |
-| R11 | Compteur avec réponses et doublons de DOM | Nombre de commentaires distincts chargés, et non total fictif de l’article. |
+| R11 | Commentaire masqué en début, milieu ou fin de liste | Aucun espace ni séparateur orphelin. L’accueil reste natif. |
 | R12 | Absence de révélation | Aucun bouton de révélation globale ou individuelle ; masquage conservé après fermeture et réouverture. |
 | R13 | Modification depuis options ou autre onglet | Affichage des onglets concernés mis à jour après confirmation d’écriture. |
 | R14 | Import invalide, trop grand ou conflit de version | Explication exploitable, aucune modification partielle des données. |
-| R15 | Import valide ou retrait d’une règle | Affichage et compteur recalculés ; anciens styles correctement restaurés. |
+| R15 | Import valide ou retrait d’une règle | Affichage recalculé et styles natifs restaurés. |
 | R16 | Échec de stockage ou interruption du worker | Pas de faux succès ; état persistant cohérent ; nouvelle tentative possible. |
 | R17 | Navigation hors `www.lemonde.fr` | Aucun content script de l’extension injecté. |
 | R18 | Analyse des communications réseau | Aucun trafic applicatif de l’extension ; mises à jour Chrome et trafic propre au site distingués. |
@@ -209,9 +207,9 @@ La validation associe des tests sur fixtures anonymisées, un chargement réel d
 
 ## 11. Marche à suivre
 
-1. **Vérification ciblée du site.** Relever les conteneurs, actions, identifiants, thèmes et cycles de chargement ; valider le maintien des réponses et la cohabitation des modales. Produire des fixtures minimales anonymisées, sans cookies ni copie des textes d’abonnés.
+1. **Vérification ciblée du site.** Relever les conteneurs, actions, identifiants, thèmes et cycles de chargement, puis valider le masquage des réponses et la cohabitation des modales. Produire des fixtures minimales anonymisées, sans cookies ni copie des textes d’abonnés.
 2. **Prototype de filtrage personnel.** Blocage, confirmation, stockage privé, annulation, masquage réversible et chargement dynamique. Réussir R01 à R07, R16, R17, R19, R21 et R22 avant d’élargir.
-3. **Version initiale complète.** Compteur, gestion sur la page et options, import/export, cohérence entre onglets, liste fournie et exceptions. Terminer la matrice de recette.
+3. **Version initiale complète.** Gestion sur la page et options, import/export, cohérence entre onglets, liste fournie et exceptions. Terminer la matrice de recette.
 4. **Préparation de la diffusion.** Revue des permissions et du réseau, licence, politique de confidentialité, contributions, captures, paquet reproductible issu d’un tag et essai du paquet exact. Créer ensuite le dépôt GitHub public et préparer la soumission au Store ; ne pas assimiler un dépôt local à une publication.
 5. **Maintenance.** Versions documentées, suivi des changements de DOM et traitement des propositions de liste. Le diagnostic partagé par un utilisateur est expurgé et envoyé volontairement, jamais automatiquement.
 

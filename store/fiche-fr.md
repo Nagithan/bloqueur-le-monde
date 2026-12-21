@@ -19,8 +19,7 @@ Vous gardez le contrôle :
 - Annulez un blocage immédiatement après sa confirmation.
 - Ouvrez le même gestionnaire depuis « Votre compte », le bouton du navigateur ou les options Chrome.
 - Retirez un commentateur avec la corbeille ; les exceptions communautaires restent mémorisées.
-- Consultez le compteur dans le composant de bienvenue du Monde, sans panneau supplémentaire.
-- Conservez les réponses des autres auteurs sous un commentaire masqué.
+- Masquez aussi toutes les réponses à chaque commentaire masqué, y compris les réponses imbriquées.
 - Exportez et importez vos préférences dans un fichier local.
 
 Une liste communautaire est fournie et active par défaut. Elle contient initialement le pseudonyme Peps72. Vous pouvez la désactiver ou exempter n’importe quelle entrée ; vos exceptions restent prioritaires lors des mises à jour. Chacun peut proposer une correction, un ajout ou un retrait sur GitHub, avant revue.

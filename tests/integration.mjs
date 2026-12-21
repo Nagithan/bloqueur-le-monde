@@ -37,7 +37,7 @@ const options = await context.newPage(); options.on('pageerror', error => consol
 const pause = () => page.waitForTimeout(150);
 const record = (name, evidence = '') => { results.push({ name, result: 'pass', evidence }); console.log(`✓ ${name}`); };
 const root = id => page.locator(`[data-comment-id="${id}"]`).first();
-const hidden = async (id, value = true) => page.waitForFunction(({ id, value }) => document.querySelector(`[data-comment-id="${id}"]`)?.hasAttribute('data-blm-hidden-leaf') === value, { id, value });
+const hidden = async (id, value = true) => page.waitForFunction(({ id, value }) => document.querySelector(`[data-comment-id="${id}"]`)?.hasAttribute('data-blm-hidden-thread') === value, { id, value });
 const block = async name => { await page.getByRole('button', { name: `Bloquer cet utilisateur : ${name}`, exact: true }).click(); await page.getByRole('dialog', { name: 'Masquer ce commentaire et tous les futurs commentaires de cet auteur ?' }).getByRole('button', { name: 'Bloquer cet utilisateur', exact: true }).click(); };
 const managerTitle = 'Commentateurs masqués (Extension)';
 const getStored = () => worker.evaluate(async () => (await chrome.storage.local.get('blm.state.v1'))['blm.state.v1']);
@@ -79,14 +79,10 @@ try {
   record('Menu du compte : mêmes police, graisse, couleur, marges, largeur et survol que le lien natif ; reconstruction sans doublon');
 
   const welcome = page.locator('[data-element="welcome-message"]');
-  assert.equal(await welcome.innerText(), '1 commentaire masqué · 1 commentateur');
-  assert.equal(await page.locator('.blm-summary,.blm-placeholder').count(), 0);
+  await welcome.getByRole('heading', { name: 'Bienvenue dans l’espace commentaires' }).waitFor();
+  assert.equal(await page.locator('.blm-summary,.blm-placeholder,[data-blm-counter]').count(), 0);
   assert.equal(await page.getByRole('button', { name: /Afficher temporairement|Afficher ce commentaire/ }).count(), 0);
-  const counterStyle = await welcome.locator('p').evaluate(node => [getComputedStyle(node).fontFamily, getComputedStyle(node).fontWeight]);
-  assert.deepEqual(counterStyle, ['Arial, sans-serif', '400']);
-  await welcome.evaluate(node => { node.innerHTML = '<h2 class="ds-comments-welcome-message__title">Un autre titre</h2><p class="ds-comments-welcome-message__text">Un autre texte éditorial.</p>'; });
-  await page.waitForFunction(() => document.querySelector('[data-blm-counter]')?.textContent === '1 commentaire masqué · 1 commentateur');
-  record('Compteur dans le composant natif, indépendant du texte, sans panneau ou action de révélation');
+  record('Message de bienvenue du Monde conservé, sans compteur ni commande de révélation');
 
   assert.equal(await root('calm-1').locator('.blm-block-button').evaluate(node => node.nextElementSibling?.textContent), 'Signaler');
   await root('calm-1').locator('.blm-block-button').evaluate(node => node.click()); await pause();
@@ -99,11 +95,42 @@ try {
   await page.locator('.toast').getByRole('button', { name: 'Annuler', exact: true }).click(); await hidden('calm-1', false);
   record('Blocage confirmé, annulation et protection contre les clics synthétiques du site');
 
-  await block('Auteur du fil'); await root('parent-1').locator('.ds-comment__content').first().waitFor({ state: 'hidden' });
-  assert.equal(await root('parent-1').locator('.ds-comment__content').first().isVisible(), false);
-  assert.equal(await root('reply-1').locator('.ds-comment__content').isVisible(), true);
-  assert.equal(await root('parent-1').getByRole('button', { name: /Afficher ce commentaire/ }).count(), 0);
-  record('Parent masqué sans commande de révélation ; réponse d’un autre commentateur conservée');
+  const replies = root('parent-1').locator('[data-element="replies-container"]').first();
+  await replies.evaluate(node => {
+    node.append(comment('Autre autrice', 'reply-sibling', 'Une réponse du même niveau.'));
+    node.querySelector('[data-element="replies-container"]').append(comment('Auteur du sous-fil', 'reply-child', 'Une réponse imbriquée.'));
+  });
+  await root('reply-child').waitFor();
+  await block('Autrice de la réponse'); await hidden('reply-1');
+  assert.equal(await root('reply-child').isVisible(), false);
+  assert.equal(await root('reply-sibling').isVisible(), true);
+  assert.equal(await root('parent-1').isVisible(), true);
+
+  await block('Auteur du fil'); await hidden('parent-1');
+  assert.equal(await root('parent-1').isVisible(), false);
+  assert.equal(await root('reply-sibling').isVisible(), false);
+  assert.equal(await root('parent-1').locator('[data-element="collapse-button"]').first().isVisible(), false);
+  assert.equal(await page.getByRole('button', { name: /Afficher ce commentaire|Voir les réponses/ }).count(), 0);
+  await replies.evaluate(node => node.append(comment('Autrice tardive du fil', 'reply-late', 'Une réponse chargée après le blocage.')));
+  assert.equal(await root('reply-late').isVisible(), false);
+  assert.equal(await root('calm-1').isVisible(), true);
+
+  await page.locator('.toast').getByRole('button', { name: 'Annuler', exact: true }).click();
+  await root('reply-late').waitFor();
+  assert.equal(await root('reply-1').isVisible(), false);
+  await options.getByRole('button', { name: 'Ne plus masquer Autrice de la réponse', exact: true }).click();
+  await root('reply-child').waitFor();
+  await replies.evaluate(node => { node.hidden = true; node.setAttribute('aria-hidden', 'true'); });
+  await block('Auteur du fil'); await hidden('parent-1');
+  assert.equal(await replies.evaluate(node => node.hidden && node.getAttribute('aria-hidden') === 'true'), true);
+  const unloaded = await root('parent-1').evaluate(node => {
+    const copy = node.cloneNode(true); copy.dataset.commentId = 'unloaded';
+    copy.querySelector('[data-element="replies-container"]').replaceChildren();
+    node.after(copy); return copy.dataset.commentId;
+  });
+  await hidden(unloaded);
+  await root(unloaded).evaluate(node => node.remove());
+  record('Fil masqué à tous les niveaux, réponses tardives masquées, règles indépendantes préservées à la restauration');
 
   await add(options, 'Auteur tardif');
   await page.getByRole('button', { name: 'Charger un commentaire tardif', exact: true }).click(); await hidden('late-1');
@@ -125,8 +152,7 @@ try {
   assert.equal(await page.locator('.blm-block-button').count(), 0);
   assert.equal(await root('parent-1').locator('.ds-comment__content').first().isVisible(), true);
   await options.getByLabel('Activer le filtrage', { exact: true }).check(); await pause();
-  await page.waitForFunction(() => document.querySelector('[data-blm-counter]')?.textContent === '1 commentaire masqué · 1 commentateur');
-  assert.equal(await welcome.innerText(), '1 commentaire masqué · 1 commentateur');
+  assert.equal(await page.locator('[data-blm-counter]').count(), 0);
   await page.getByRole('button', { name: 'Fermer les commentaires', exact: true }).click(); await pause();
   await page.getByRole('button', { name: 'Voir les commentaires', exact: true }).click(); await pause();
   assert.equal(await root('parent-1').locator('.ds-comment__content').first().isVisible(), false);
@@ -182,9 +208,13 @@ try {
 
   await root('calm-1').getByRole('button', { name: 'Répondre', exact: true }).click();
   await root('calm-1').getByRole('textbox', { name: 'Brouillon de réponse' }).fill('Mon brouillon doit rester intact.');
-  await block('Auteur calme'); await pause();
-  assert.equal(await root('calm-1').getByRole('textbox', { name: 'Brouillon de réponse' }).inputValue(), 'Mon brouillon doit rester intact.');
-  assert.equal(await root('calm-1').getByRole('textbox', { name: 'Brouillon de réponse' }).isVisible(), true);
+  await block('Auteur calme'); await hidden('calm-1');
+  assert.equal(await root('calm-1').locator('textarea').isVisible(), false);
+  await page.locator('.toast').getByRole('button', { name: 'Annuler', exact: true }).click();
+  const draft = root('calm-1').getByRole('textbox', { name: 'Brouillon de réponse' });
+  await draft.waitFor();
+  assert.equal(await draft.inputValue(), 'Mon brouillon doit rester intact.');
+  await block('Auteur calme'); await hidden('calm-1');
   await worker.evaluate(() => { const original = chrome.storage.local.set.bind(chrome.storage.local); chrome.storage.local.set = () => { chrome.storage.local.set = original; return Promise.reject(new Error('Stockage indisponible (test).')); }; });
   await page.getByRole('button', { name: 'Bloquer cet utilisateur : Auteur du fil', exact: true }).click();
   await page.getByRole('dialog', { name: 'Masquer ce commentaire et tous les futurs commentaires de cet auteur ?' }).getByRole('button', { name: 'Bloquer cet utilisateur', exact: true }).click();
@@ -196,14 +226,35 @@ try {
   await add(options, 'Peps72'); await hidden('default-1');
   await page.getByRole('button', { name: 'Charger un commentaire tardif', exact: true }).click(); await hidden('late-2');
   await page.evaluate(() => { const node = document.querySelector('[data-comment-id="late-2"]'); node.parentElement.append(node.cloneNode(true)); }); await pause();
-  await page.waitForFunction(() => document.querySelector('[data-blm-counter]')?.textContent === '3 commentaires masqués · 3 commentateurs');
-  assert.equal(await welcome.innerText(), '3 commentaires masqués · 3 commentateurs');
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-comment-id="late-2"]')].every(node => getComputedStyle(node).display === 'none'));
   await welcome.evaluate(node => node.remove()); await pause();
   assert.equal(await page.locator('.blm-summary,[data-blm-counter]').count(), 0);
   await page.locator('[data-element="comments-main"]').evaluate(node => { const welcome = document.createElement('div'); welcome.className = 'ds-comments-welcome-message'; welcome.dataset.element = 'welcome-message'; welcome.innerHTML = '<h2>Nouveau message du site</h2><p class="ds-comments-welcome-message__text">Texte différent.</p>'; node.prepend(welcome); });
-  await page.waitForFunction(() => document.querySelector('[data-blm-counter]')?.textContent === '3 commentaires masqués · 3 commentateurs');
-  record('Compteur dédupliqué ; composant absent laissé sans ajout, composant reconstruit retrouvé');
+  await welcome.getByRole('heading', { name: 'Nouveau message du site' }).waitFor();
+  record('Toutes les copies d’un commentaire sont masquées et l’accueil dynamique reste natif');
 
+  await page.evaluate(() => {
+    const list = document.querySelector('[data-element="comments-container"]');
+    const make = (name, id) => comment(name, id, 'Commentaire fictif pour vérifier les séparateurs.');
+    list.replaceChildren(
+      make('Peps72', 'first'), document.createElement('hr'),
+      make('Auteur visible A', 'visible-a'), document.createElement('hr'),
+      make('Peps72', 'middle'), document.createElement('hr'),
+      make('Auteur visible B', 'visible-b'), document.createElement('hr'),
+      make('Peps72', 'last'),
+    );
+    list.firstElementChild.nextElementSibling.nextElementSibling.style.borderBottom = '1px solid';
+    list.children[6].style.borderBottom = '1px solid';
+  });
+  for (const id of ['first', 'middle', 'last']) await hidden(id);
+  const separators = page.locator('[data-element="comments-container"] > hr');
+  assert.deepEqual(await separators.evaluateAll(nodes => nodes.map(node => !!node.getClientRects().length)), [false, true, false, false]);
+  assert.equal(await root('visible-a').evaluate(node => getComputedStyle(node).borderTopWidth), '0px');
+  assert.equal(await root('visible-b').evaluate(node => getComputedStyle(node).borderBottomWidth), '0px');
+  record('Premier, milieu et dernier masqués sans espace ni séparateur orphelin');
+
+  await page.getByRole('button', { name: 'Changer le tri', exact: true }).click();
+  await hidden('calm-1');
   await page.evaluate(() => {
     const list = document.querySelector('[data-element="comments-container"]');
     const original = document.querySelector('[data-comment-id="calm-1"]');

@@ -4,9 +4,9 @@ L’extension prolonge l’interface du Monde. Mode : Operate. L’autorité vis
 
 ## Discussion
 
-Le compteur remplace les enfants du composant `[data-element="welcome-message"]` (repli `.ds-comments-welcome-message`). La détection ne dépend jamais du texte de bienvenue. Le paragraphe reprend la classe du texte natif, donc sa police, sa graisse et ses couleurs. Il contient seulement le nombre de commentaires masqués et de commentateurs concernés, sans bouton. Si le composant manque, aucun panneau de remplacement n’est ajouté. Désactiver le filtrage ou fermer la discussion restaure les nœuds natifs.
+Le filtrage se fait directement dans la liste. Le message d’accueil natif reste en place et l’extension n’ajoute ni compteur ni indication d’activation dans la discussion. Les séparateurs suivent les commentaires encore visibles.
 
-Le bouton de blocage reste placé avant « Signaler » et reprend ses styles calculés. Aucun bouton ne permet de révéler un commentaire masqué dans la discussion. Les réponses d’autres commentateurs et les brouillons sont préservés.
+Le bouton de blocage reste placé avant « Signaler » et reprend ses styles calculés. Le commentaire bloqué, toutes ses réponses et les commandes de dépliage du fil disparaissent ensemble. Les brouillons redeviennent visibles à la restauration du fil.
 
 ## Accès aux réglages
 
@@ -26,4 +26,4 @@ Les propriétés `--ds-color-*` et `--font-marr-sans*` du Monde alimentent les c
 
 Les commandes sont nommées, le focus est visible, les fenêtres conservent le focus clavier et Échap revient à la page. Les noms longs se replient. Le formulaire passe sur une colonne sous 390 px. Les annonces de statut restent discrètes et les animations respectent `prefers-reduced-motion`.
 
-Les tests d’intégration chargent le paquet réel sur une discussion synthétique. Ils comparent les styles du raccourci et du lien natif de la fixture, vérifient le composant remplacé, les corbeilles, les mises à jour, les erreurs et axe. Les captures de `store/assets/` sont des démonstrations synthétiques avec provenance, jamais une preuve de rendu sur tous les états du site réel. Le sélecteur du message de bienvenue et les classes du compte ont été vérifiés sur le site le 16 novembre 2026.
+Les tests d’intégration chargent le paquet réel sur une discussion synthétique. Ils comparent les styles du raccourci et du lien natif de la fixture, vérifient les séparateurs, les corbeilles, les mises à jour, les erreurs et axe. Les captures de `store/assets/` sont des démonstrations synthétiques avec provenance.

@@ -1,4 +1,21 @@
-[data-blm-hidden-leaf],.blm-hidden-part{display:none!important}
+[data-blm-hidden-thread]{display:none!important}
+
+/* CSS structural pseudo-classes still count nodes hidden with display:none. */
+:where(:has(> [data-blm-hidden-thread])) {
+  & > :nth-child(1 of :is(.ds-comments-container,[data-component="comments-container"],.ds-comment,.comment):not([data-blm-hidden-thread])) {
+    border-block-start-width:0!important;
+  }
+  & > :nth-last-child(1 of :is(.ds-comments-container,[data-component="comments-container"],.ds-comment,.comment):not([data-blm-hidden-thread])) {
+    border-block-end-width:0!important;
+  }
+  & > :is(hr,.ds-comments-container__separator,.comment__separator) {
+    display:none!important;
+  }
+  & > :is(.ds-comments-container,[data-component="comments-container"],.ds-comment,.comment):not([data-blm-hidden-thread])
+    + :is(hr,.ds-comments-container__separator,.comment__separator):has(~ :is(.ds-comments-container,[data-component="comments-container"],.ds-comment,.comment):not([data-blm-hidden-thread])) {
+    display:revert!important;
+  }
+}
 .blm-block-button{appearance:none;border:0;background:transparent;box-shadow:none;color:inherit;font:inherit;line-height:1.4;cursor:pointer;padding:0;margin:0 12px 0 0;white-space:normal;text-align:left;text-decoration:none;vertical-align:baseline;flex-shrink:1}
 .blm-block-button:hover{text-decoration:underline;text-underline-offset:3px}
 .blm-block-button:focus-visible,.blm-account-link:focus-visible{outline:2px solid currentColor;outline-offset:4px}

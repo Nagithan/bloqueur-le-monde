@@ -3,7 +3,7 @@ import type { Author } from '../core/model.ts';
 
 export const ROOT_SELECTOR = '.ds-comments-container[data-comment-id],[data-component="comments-container"][data-comment-id],.ds-comment[data-comment-id],.comment';
 export const DISCUSSION_SELECTOR = '[data-component="comments-popin"],.comments__container,.comments__river,[data-blm-test-discussion]';
-export type CommentView = { root: HTMLElement; author: Author; id: string | null; report: HTMLElement | null; parts: HTMLElement[]; hasReplies: boolean; hasDraft: boolean };
+export type CommentView = { root: HTMLElement; author: Author; report: HTMLElement | null };
 export function own<T extends HTMLElement = HTMLElement>(root: HTMLElement, selector: string): T[] {
   return [...root.querySelectorAll<T>(selector)].filter(node => node.closest(ROOT_SELECTOR) === root);
 }
@@ -11,16 +11,13 @@ export function readComment(root: HTMLElement): CommentView | null {
   const name = own(root, '.ds-comment-signature__name,.comment__author')[0];
   const text = normalizeName(name?.textContent ?? '');
   if (!validText(text)) return null;
-  const parts = own(root, '.ds-comment-signature,.ds-comment__content,.ds-comment-meta,.ds-comment__reply-info,.comment__header,.comment__content,.comment__footer');
+  const parts = own(root, '.ds-comment,.ds-comment__header,.ds-comment-signature,.ds-comment__content,.ds-comment__footer,.ds-comment-meta,.ds-comment__reply-info,.comment__header,.comment__content,.comment__footer');
   if (!parts.length) return null;
   // Never use comment IDs as author IDs. Only explicitly labelled author attributes qualify.
   const rawId = root.getAttribute('data-author-id') ?? name?.getAttribute('data-author-id');
   const author: Author = { name: text, ...(validText(rawId) ? { id: rawId } : {}) };
   const report = own(root, '.ds-comment-meta__link--report,.comment__report,[data-action="report"]')[0] ?? null;
-  const collapse = own(root, '[data-element="collapse-button"],.ds-comment__collapse-button')[0];
-  const hasReplies = !!root.querySelector('[data-element="replies-container"] [data-comment-id],.comment__children .comment') || Number(collapse?.getAttribute('data-count') ?? 0) > 0 || own(root, '.comment__answer').length > 0;
-  const hasDraft = [...root.querySelectorAll<HTMLTextAreaElement>('textarea')].some(input => !!input.value || input === document.activeElement);
-  return { root, author, id: root.getAttribute('data-comment-id'), report, parts, hasReplies, hasDraft };
+  return { root, author, report };
 }
 export function getDiscussion(): HTMLElement | null {
   const popin = document.querySelector<HTMLElement>('[data-component="comments-popin"]');

@@ -25,7 +25,7 @@ flowchart LR
 
 - **Adaptateur DOM** : reconnaître la discussion courante, chaque commentaire, son auteur, son contenu propre, ses réponses et l’action de signalement. Il ne décide pas de la politique de blocage.
 - **Moteur de règles pur** : déterminer afficher/masquer et la règle responsable à partir d’une identité et d’un état. Il ne lit ni le DOM ni le stockage.
-- **Rendu réversible** : ajouter les actions, masquer uniquement les parties requises, préserver les réponses et restaurer les éléments. Les modifications sont identifiées et nettoyées.
+- **Rendu réversible** : ajouter les actions, masquer le commentaire avec ses descendants et restaurer les éléments. Les modifications sont identifiées et nettoyées.
 - **Content script en monde isolé** : coordonner le suivi du DOM, les interfaces et le cache de règles pour l’article courant. Aucun script dans le monde principal de la page n’est nécessaire.
 - **Service worker** : initialiser/migrer l’état, valider les commandes, sérialiser les écritures et diffuser les nouvelles versions. Il ne lit pas les pages et n’effectue pas de requête réseau.
 - **Options et action Chrome** : l’action envoie une commande au content script actif ou ouvre `https://www.lemonde.fr/#blm-settings`. Les options Chrome redirigent vers cette même route. Le gestionnaire unique est rendu sur le site, sans recopier l’état.
@@ -99,13 +99,13 @@ Au premier instantané de règles, traiter les commentaires déjà présents. À
 
 Les sélecteurs sont centralisés dans un adaptateur testable. Rechercher des limites structurelles et des attributs stables plutôt que dépendre d’une position de `nextSibling`. L’identification conjointe de l’auteur, du commentaire et des actions doit être suffisamment sûre ; un simple texte « Signaler » trouvé ailleurs sur la page ne suffit pas.
 
-À la fermeture de la racine, libérer les références au DOM et restaurer le message de bienvenue natif. À un changement d’article, réinitialiser le registre de commentaires et le compteur. Prévoir les navigations sans chargement complet : vérifier l’identité de discussion avec les mutations et les événements de navigation disponibles, sans modifier le code de routage du site.
+À la fermeture de la racine ou à un changement d’article, restaurer le rendu natif et libérer les références au DOM. Prévoir les navigations sans chargement complet : vérifier l’identité de discussion avec les mutations et les événements de navigation disponibles, sans modifier le code de routage du site.
 
 Le registre privilégie les identifiants de commentaires s’ils existent, avec références DOM faibles pour le rendu. Compter les éléments connectés de la discussion courante et dédupliquer les IDs. Les bouts de texte ou les noms d’auteur ne sont pas des identifiants de commentaire.
 
 ## 7. Rendu, réponses et modales
 
-Le rendu ne peut pas se limiter à `display: none` sur un conteneur qui englobe aussi les réponses. L’adaptateur doit identifier la portion propre au commentaire. Masquer de façon accessible cette portion, préserver les autres réponses et, si nécessaire, fournir un repère compact de contexte.
+Le rendu masque la racine du commentaire, ce qui retire aussi ses descendants de l’affichage et de l’arbre d’accessibilité. Les nœuds, leur état de dépliage et les brouillons restent dans le DOM pour la restauration. Les règles de bordure tiennent compte de la première et de la dernière ligne visible.
 
 Lors d’une restauration, ne pas imposer `display: block` arbitrairement : retirer les modifications de l’extension ou restituer la valeur antérieure, afin de respecter le layout natif. Les éléments reconstruits par le site sont réévalués ; les anciens nœuds détachés ne doivent pas survivre dans un registre fort.
 
@@ -128,7 +128,7 @@ src/
   background/        # messages, écritures, migrations et notifications
   content/
     adapter.ts       # DOM du Monde et identité de la discussion
-    index.ts         # masquage, compteur, actions et restauration
+    index.ts         # masquage, actions et restauration
     ui.ts            # confirmation et gestion dans la page
   core/              # identités, priorités, schémas et modèle pur
   shared/            # client, gestionnaire, modales et styles communs
@@ -147,7 +147,7 @@ Le manifeste source est `src/manifest.json`. Le build vérifie la liste, assembl
 
 - Tests ciblés du moteur : priorité des exceptions, identité exacte, homonymes, cas Unicode et règles qui se recoupent.
 - Tests de stockage/messagerie : modifications concurrentes, reprise du worker, erreurs et imports sans écriture partielle.
-- Tests de DOM : chargement après clic, réponses, remplacement/recyclage de nœuds, compteur, retrait du masquage et absence de doublons.
+- Tests de DOM : chargement après clic, réponses, séparateurs, remplacement/recyclage de nœuds, retrait du masquage et absence de doublons.
 - Tests de navigateur avec le paquet complet : permissions, options, clavier, thèmes et absence de réseau applicatif. Les API Chrome ne doivent pas toutes être simulées lors de cette recette.
 - Recette manuelle sur le site avec une session abonnée, sans publier les textes ou cookies dans les fixtures.
 

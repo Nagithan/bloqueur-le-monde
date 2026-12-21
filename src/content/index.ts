@@ -1,9 +1,8 @@
-import { compileRules, identityKey } from '../core/model.ts';
+import { compileRules } from '../core/model.ts';
 import type { Snapshot } from '../core/model.ts';
 import { Client } from '../shared/client.ts';
 import { button, el } from '../shared/dom.ts';
 import { DISCUSSION_SELECTOR, ROOT_SELECTOR, getDiscussion, own, readComment, themeOf } from './adapter.ts';
-import type { CommentView } from './adapter.ts';
 import { blockComment, dismissToast, openManager, toast } from './ui.ts';
 
 if (location.origin === 'https://www.lemonde.fr' && window === window.top) start();
@@ -13,10 +12,9 @@ function start(): void {
   let discussion: HTMLElement | null = null;
   let discussionKey = '';
   let settingsOpened = false;
-  const views = new Map<HTMLElement, CommentView>();
+  const renderedRoots = new Set<HTMLElement>();
   const boundButtons = new WeakSet<HTMLButtonElement>();
   const boundAccountShortcuts = new WeakSet<HTMLElement>();
-  let welcome: { host: HTMLElement; original: DocumentFragment; counter: HTMLElement } | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let processing = false;
   let stopped = false;
@@ -35,17 +33,18 @@ function start(): void {
       if (important || structure || account) { schedule(); break; }
     }
   });
-  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-active', 'data-comment-id', 'data-author-id', 'data-count', 'class', 'data-theme', 'data-color-scheme', 'aria-hidden'], characterData: true });
-  function restore(root: HTMLElement): void {
-    root.removeAttribute('data-blm-hidden-leaf');
-    for (const part of root.querySelectorAll('.blm-hidden-part')) if (part.closest(ROOT_SELECTOR) === root) part.classList.remove('blm-hidden-part');
-  }
-  function restoreWelcome(): void {
-    if (welcome) { welcome.host.replaceChildren(welcome.original); welcome = undefined; }
-  }
+  const observe = () => observer.observe(document.documentElement, {
+    childList: true, subtree: true, attributes: true,
+    attributeFilter: ['data-active', 'data-comment-id', 'data-author-id', 'data-count', 'class', 'hidden', 'data-theme', 'data-color-scheme', 'aria-hidden'],
+    characterData: true,
+  });
+  observe();
   function cleanup(): void {
-    for (const [root] of views) { restore(root); root.querySelectorAll('.blm-block-button').forEach(node => node.remove()); }
-    views.clear(); restoreWelcome();
+    for (const root of renderedRoots) {
+      root.removeAttribute('data-blm-hidden-thread');
+      root.querySelectorAll('.blm-block-button').forEach(node => node.remove());
+    }
+    renderedRoots.clear();
   }
   async function render(): Promise<void> {
     if (processing) return;
@@ -61,30 +60,29 @@ function start(): void {
       const next = getDiscussion(); const key = `${location.pathname}${location.search}`;
       if (next !== discussion || key !== discussionKey) { cleanup(); discussion = next; discussionKey = key; }
       if (!discussion) return;
-      const current = new Set<HTMLElement>(); const hiddenIds = new Set<string | HTMLElement>(); const hiddenAuthors = new Set<string>();
       const nodes = [...discussion.querySelectorAll<HTMLElement>(ROOT_SELECTOR)];
+      const current = new Set(nodes);
       rootsAtStart = nodes.length;
       const nativeStyles = new Map<string, { font: string; color: string }>();
       for (const report of discussion.querySelectorAll<HTMLElement>('.ds-comment-meta__link--report,.comment__report,[data-action="report"]')) {
         if (!nativeStyles.has(report.className)) { const css = getComputedStyle(report); nativeStyles.set(report.className, { font: css.font, color: css.color }); }
       }
       for (let index = 0; index < nodes.length; index++) {
-        const root = nodes[index]; current.add(root); restore(root);
+        const root = nodes[index];
         const view = readComment(root);
-        if (!view) { root.querySelectorAll('.blm-block-button').forEach(node => node.remove()); views.delete(root); continue; }
-        views.set(root, view);
-        const result = decide(view.author);
-        const blocked = result.blocked;
-        if (blocked) {
-          hiddenIds.add(view.id ?? root); hiddenAuthors.add(identityKey(result.identity));
-          if (!view.hasReplies && !view.hasDraft) root.setAttribute('data-blm-hidden-leaf', '');
-          else {
-            for (const part of view.parts) if (!part.querySelector('textarea')) part.classList.add('blm-hidden-part');
-          }
+        if (!view) {
+          root.removeAttribute('data-blm-hidden-thread');
+          own(root, '.blm-block-button').forEach(node => node.remove());
+          renderedRoots.delete(root);
+          continue;
         }
+        renderedRoots.add(root);
+        const isBlocked = decide(view.author).blocked;
+        // Hide the whole subtree while keeping replies and drafts in the host DOM.
+        root.toggleAttribute('data-blm-hidden-thread', isBlocked);
         let previous: HTMLButtonElement | null = own<HTMLButtonElement>(root, '.blm-block-button')[0] ?? null;
         if (previous && !boundButtons.has(previous)) { previous.remove(); previous = null; }
-        if (snapshot.state.settings.enabled && view.report) {
+        if (!isBlocked && snapshot.state.settings.enabled && view.report) {
           if (!previous) {
             const block = button('Bloquer cet utilisateur', () => { const latest = readComment(root); if (latest) blockComment(client, latest, block); }, 'blm-block-button');
             block.setAttribute('data-blm-owned', ''); block.setAttribute('aria-label', `Bloquer cet utilisateur : ${view.author.name}`);
@@ -96,35 +94,20 @@ function start(): void {
         if (index > 0 && index % 150 === 0) {
           // Observe host changes while yielding. A same-size rebuild or author change
           // must schedule another pass even when the number of comments is unchanged.
-          observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-active', 'data-comment-id', 'data-author-id', 'data-count', 'class', 'data-theme', 'data-color-scheme', 'aria-hidden'], characterData: true });
+          observe();
           await new Promise<void>(resolve => setTimeout(resolve, 0));
           observer.disconnect();
         }
       }
-      for (const [root] of views) if (!current.has(root) || !root.isConnected) { restore(root); views.delete(root); }
-      updateSummary(hiddenIds.size, hiddenAuthors.size);
+      for (const root of renderedRoots) if (!current.has(root) || !root.isConnected) {
+        root.removeAttribute('data-blm-hidden-thread');
+        renderedRoots.delete(root);
+      }
     } finally {
       processing = false;
-      if (!stopped) observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-active', 'data-comment-id', 'data-author-id', 'data-count', 'class', 'data-theme', 'data-color-scheme', 'aria-hidden'], characterData: true });
+      if (!stopped) observe();
       if (rerender || revisionAtStart !== snapshot?.state.revision || getDiscussion() !== discussion || (discussion && discussion.querySelectorAll(ROOT_SELECTOR).length !== rootsAtStart)) { rerender = false; schedule(); }
     }
-  }
-  function updateSummary(count: number, authors: number): void {
-    if (!snapshot || !discussion) return;
-    const host = discussion.querySelector<HTMLElement>('[data-element="welcome-message"],.ds-comments-welcome-message');
-    if (welcome && (welcome.host !== host || !snapshot.state.settings.enabled)) restoreWelcome();
-    if (!host || !snapshot.state.settings.enabled) return;
-    if (!welcome) {
-      // Reuse the host's text element and its typography; never match editorial copy.
-      const native = host.querySelector<HTMLElement>('.ds-comments-welcome-message__text,p');
-      const counter = el('p', { class: native?.className ?? 'ds-comments-welcome-message__text', 'data-blm-owned': '', 'data-blm-counter': '', role: 'status' });
-      const original = document.createDocumentFragment();
-      original.append(...host.childNodes);
-      welcome = { host, original, counter };
-    }
-    const text = `${count} ${count > 1 ? 'commentaires masqués' : 'commentaire masqué'} · ${authors} ${authors > 1 ? 'commentateurs' : 'commentateur'}`;
-    if (welcome.counter.textContent !== text) welcome.counter.textContent = text;
-    if (host.childNodes.length !== 1 || host.firstChild !== welcome.counter) host.replaceChildren(welcome.counter);
   }
   function addAccountShortcut(): void {
     for (const context of document.querySelectorAll<HTMLElement>('[data-component*="account"],.ds-account,.ds-header__account,.account,.js-user-connexion')) {
@@ -153,7 +136,6 @@ function start(): void {
   document.addEventListener('commentsLoaded', schedule);
   document.addEventListener('commentsAdded', schedule);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { void client.send({ type: 'get' }).catch(() => undefined); schedule(); } });
-  document.addEventListener('input', event => { if (event.target instanceof HTMLTextAreaElement && event.target.closest(DISCUSSION_SELECTOR)) schedule(); });
   addEventListener('pagehide', event => { if (!(event as PageTransitionEvent).persisted) { stopped = true; clearTimeout(timer); observer.disconnect(); client.close(); } });
   schedule();
 }

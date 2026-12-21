@@ -44,7 +44,7 @@ export class Manager {
           void this.run(async () => { await client.send({ type: 'rule', identity, rule: { identity, label: identity.value, decision: 'block' } }); name.value = ''; addPreview.hidden = true; }, 'Commentateur masqué.');
         }, 'button primary');
         const cancel = button('Annuler', () => { addPreview.hidden = true; name.focus(); });
-        addPreview.replaceChildren(el('h3', {}, 'Vérifier le pseudonyme'), el('p', { class: 'rule-name' }, identity.value), el('p', { class: 'hint' }, 'Tous les commentaires portant exactement ce pseudonyme seront masqués sur ce profil Chrome, homonymes compris.'), el('div', { class: 'tools' }, cancel, confirm));
+        addPreview.replaceChildren(el('h3', {}, 'Vérifier le pseudonyme'), el('p', { class: 'rule-name' }, identity.value), el('p', { class: 'hint' }, 'Les commentaires portant exactement ce pseudonyme et toutes leurs réponses seront masqués sur ce profil Chrome, homonymes compris.'), el('div', { class: 'tools' }, cancel, confirm));
         addPreview.hidden = false; cancel.focus();
       } catch (error) { this.showError(error instanceof Error ? error.message : 'Pseudonyme invalide.'); }
     });

@@ -55,7 +55,7 @@ export function blockComment(client: Client, view: CommentView, opener: HTMLElem
   const identity: Identity = view.author.id ? { kind: 'authorId', value: view.author.id } : { kind: 'displayName', value: view.author.name };
   modal.body.append(el('p', { class: 'author' }, view.author.name));
   if (!view.author.id) modal.body.append(el('p', { class: 'hint' }, 'Les commentaires portant exactement ce pseudonyme seront masqués. Les homonymes sont concernés.'));
-  modal.body.append(el('p', { class: 'hint' }, 'Ce masquage s’applique sur ce profil Chrome.'));
+  modal.body.append(el('p', { class: 'hint' }, 'Ses commentaires et leurs réponses seront masqués sur ce profil Chrome.'));
   const error = el('p', { class: 'status error', role: 'alert' });
   const cancel = button('Annuler', () => modal.close());
   const confirm = button('Bloquer cet utilisateur', () => {

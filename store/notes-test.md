@@ -12,7 +12,7 @@ Extension indépendante, sans serveur, clé ou compte propre au produit. Les com
 
 ## Vérifications sur le site
 
-Sur `https://www.lemonde.fr/`, ouvrir les commentaires d’un article dont la discussion est accessible à la session. Le bouton de blocage se place immédiatement avant « Signaler ». Il ouvre une confirmation, permet d’annuler puis de masquer les contributions portant exactement l’identité annoncée. Le compteur remplace le contenu du message de bienvenue natif, sans bouton de révélation. Il concerne les commentaires chargés. Les autres réponses restent accessibles. L’action « Annuler » ou le gestionnaire restaure les contributions.
+Sur `https://www.lemonde.fr/`, ouvrir les commentaires d’un article dont la discussion est accessible à la session. Le bouton de blocage se place immédiatement avant « Signaler ». Après confirmation, les contributions correspondantes disparaissent avec toutes leurs réponses, leurs boutons et les séparateurs orphelins. L’accueil du site reste natif. L’action « Annuler » ou le gestionnaire restaure les contributions selon les blocages encore actifs.
 
 Ne pas cliquer sur « Signaler », publier une réponse ou utiliser le compte d’un tiers pour ces essais. Les changements de filtrage sont propres au profil local du navigateur.
 

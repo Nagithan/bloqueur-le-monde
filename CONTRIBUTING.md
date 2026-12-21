@@ -8,7 +8,7 @@ Les contributions doivent préciser l’exigence concernée et le résultat atte
 - Ne pas ajouter de permission, dépendance ou chargement distant sans expliquer le besoin et mettre à jour le cahier des charges.
 - Vérifier le chargement dynamique et la restauration ; un test sur des commentaires déjà présents ne suffit pas.
 - N’ajouter dans les fixtures que du HTML minimal anonymisé avec des auteurs et textes fictifs. Aucun cookie, jeton, contenu de compte ou texte d’abonné.
-- Préserver les réponses d’autres auteurs, le clavier, le lecteur d’écran et les thèmes disponibles.
+- Préserver les branches hors du sous-fil masqué, le clavier, le lecteur d’écran et les thèmes disponibles.
 - Décrire les vérifications réellement exécutées, sans présenter une simulation comme une recette du paquet complet.
 
 Les améliorations doivent correspondre à un problème observé ou à une exigence. Les tests portent sur des comportements significatifs : règles, chargement, stockage, concurrence et restauration.
