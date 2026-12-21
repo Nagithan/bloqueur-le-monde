@@ -19,7 +19,7 @@ STORY : le lecteur confirme un blocage, poursuit la discussion sans encart de fi
 
 FIRST VIEWPORT : titre et deux interrupteurs en haut ; liste recherchable avec ajout et une corbeille par commentateur ; sauvegarde après la liste. Les options Chrome redirigent vers ce gestionnaire unique sur le site. La confirmation garde une action d’annulation visible et un retour de focus fiable.
 
-FORM : extension locale précisément spécifiée de l’autorité existante, sans tirage de concept (seed : non applicable). Les commentaires disparaissent et réapparaissent sans rechargement.
+FORM : extension locale précisément spécifiée de l’autorité existante, sans tirage de concept (seed : non applicable). Les commentaires disparaissent et réapparaissent sans rechargement. Les icônes de trait reprennent la couleur des libellés des commandes.
 
 FINISH : unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 

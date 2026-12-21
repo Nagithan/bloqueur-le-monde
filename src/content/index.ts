@@ -1,7 +1,7 @@
 import { compileRules } from '../core/model.ts';
 import type { Snapshot } from '../core/model.ts';
 import { Client } from '../shared/client.ts';
-import { button, el } from '../shared/dom.ts';
+import { button, el, icon } from '../shared/dom.ts';
 import { DISCUSSION_SELECTOR, ROOT_SELECTOR, getDiscussion, own, readComment, themeOf } from './adapter.ts';
 import { blockComment, dismissToast, openManager, toast } from './ui.ts';
 
@@ -84,7 +84,7 @@ function start(): void {
         if (previous && !boundButtons.has(previous)) { previous.remove(); previous = null; }
         if (!isBlocked && snapshot.state.settings.enabled && view.report) {
           if (!previous) {
-            const block = button('Bloquer cet utilisateur', () => { const latest = readComment(root); if (latest) blockComment(client, latest, block); }, 'blm-block-button');
+            const block = button('Bloquer cet utilisateur', () => { const latest = readComment(root); if (latest) blockComment(client, latest, block); }, 'blm-block-button', 'block');
             block.setAttribute('data-blm-owned', ''); block.setAttribute('aria-label', `Bloquer cet utilisateur : ${view.author.name}`);
             const native = nativeStyles.get(view.report.className); if (native) { block.style.font = native.font; block.style.color = native.color; }
             boundButtons.add(block);
@@ -118,7 +118,7 @@ function start(): void {
       const link = context.querySelector<HTMLAnchorElement>('a[href^="https://compte.lemonde.fr"]');
       if (!link?.parentElement) continue;
       const shortcut = button('', () => openManager(client, shortcut), 'Connexion__link blm-account-link');
-      shortcut.append(el('div', {}, el('span', { class: 'Connexion__label' }, 'Commentateurs masqués (Extension)')));
+      shortcut.append(el('div', {}, el('span', { class: 'Connexion__label' }, icon('settings'), 'Commentateurs masqués (Extension)')));
       shortcut.setAttribute('data-blm-owned', '');
       boundAccountShortcuts.add(shortcut);
       // The current host groups subscription details in this header. Keep the local

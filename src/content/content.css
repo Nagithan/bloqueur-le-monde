@@ -17,6 +17,7 @@
   }
 }
 .blm-block-button{appearance:none;border:0;background:transparent;box-shadow:none;color:inherit;font:inherit;line-height:1.4;cursor:pointer;padding:0;margin:0 12px 0 0;white-space:normal;text-align:left;text-decoration:none;vertical-align:baseline;flex-shrink:1}
+.blm-block-button .blm-icon,.blm-account-link .blm-icon{display:inline-block;width:1em;height:1em;margin-inline-end:.4em;vertical-align:-.17em}
 .blm-block-button:hover{text-decoration:underline;text-underline-offset:3px}
 .blm-block-button:focus-visible,.blm-account-link:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 @media(max-width:400px){.blm-block-button{margin-right:8px}}

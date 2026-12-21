@@ -1,5 +1,6 @@
 import styles from './ui.css';
 import { button, el } from './dom.ts';
+import type { IconName } from './dom.ts';
 export type Modal = { host: HTMLDivElement; root: ShadowRoot; dialog: HTMLDialogElement; body: HTMLDivElement; close(): void };
 let current: Modal | undefined;
 export function makeModal(title: string, opener?: HTMLElement, wide = false, theme: 'light' | 'dark' = 'light'): Modal {
@@ -27,7 +28,7 @@ export function makeModal(title: string, opener?: HTMLElement, wide = false, the
       else if (!event.shiftKey && (active === last || !dialog.contains(active))) { event.preventDefault(); first?.focus(); }
     }
   };
-  const closer = button('Fermer', close, 'text-button'); closer.setAttribute('aria-label', 'Fermer la fenêtre');
+  const closer = button('Fermer', close, 'text-button', 'close'); closer.setAttribute('aria-label', 'Fermer la fenêtre');
   dialog.append(el('div', { class: 'dialog-header' }, heading, closer), body); root.append(dialog);
   (opener?.closest('[role="dialog"]') ?? document.body).append(host);
   const modal = { host, root, dialog, body, close }; current = modal;
@@ -36,12 +37,12 @@ export function makeModal(title: string, opener?: HTMLElement, wide = false, the
   window.addEventListener('keydown', keyboard, true); dialog.showModal();
   return modal;
 }
-export function confirmAction(title: string, text: string, confirmText: string, opener?: HTMLElement, theme: 'light' | 'dark' = 'light'): Promise<boolean> {
+export function confirmAction(title: string, text: string, confirmText: string, symbol: IconName, opener?: HTMLElement, theme: 'light' | 'dark' = 'light'): Promise<boolean> {
   return new Promise(resolve => {
     const modal = makeModal(title, opener, false, theme);
     modal.body.append(el('p', {}, text));
-    const cancel = button('Annuler', () => { resolve(false); modal.close(); });
-    const confirm = button(confirmText, () => { resolve(true); modal.close(); }, 'button primary');
+    const cancel = button('Annuler', () => { resolve(false); modal.close(); }, 'button', 'close');
+    const confirm = button(confirmText, () => { resolve(true); modal.close(); }, 'button primary', symbol);
     modal.dialog.addEventListener('close', () => resolve(false), { once: true });
     modal.body.append(el('div', { class: 'dialog-actions' }, cancel, confirm)); cancel.focus();
   });

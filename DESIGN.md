@@ -18,7 +18,7 @@ Le bouton du navigateur ouvre ce même gestionnaire dans l’onglet du Monde act
 
 Une fenêtre de largeur maximale 720 px présente deux interrupteurs, la recherche, l’ajout de pseudonyme et une liste simple séparée par des filets. Chaque ligne contient uniquement le pseudonyme et une corbeille SVG de 20 px dans une cible de 40 px, avec un nom accessible explicite. La corbeille retire la règle personnelle ou mémorise une exception pour une entrée communautaire. Les anciennes exceptions restent respectées et un pseudonyme retiré peut être ajouté de nouveau.
 
-La sauvegarde (import/export) et la réinitialisation suivent la liste. Les explications répétées, les versions affichées, l’historique communautaire, la provenance par ligne et la section Apparence sont supprimés. L’ajout, l’import et la réinitialisation conservent leurs confirmations et leurs erreurs explicites.
+La sauvegarde (import/export) et la réinitialisation suivent la liste. Les explications répétées, les versions affichées, l’historique communautaire, la provenance par ligne et la section Apparence sont supprimés. L’ajout, l’import et la réinitialisation conservent leurs confirmations et leurs erreurs explicites. Des icônes de trait reprennent la couleur du texte des commandes, avec un libellé visible ou un nom accessible pour les corbeilles.
 
 Les propriétés `--ds-color-*` et `--font-marr-sans*` du Monde alimentent les composants du Shadow DOM. Des valeurs de repli couvrent les structures de démonstration et les styles hôtes pas encore chargés. Le thème du site est observé pendant l’ouverture ; l’ancien choix de thème reste lisible dans le stockage pour compatibilité mais ne pilote plus l’interface.
 

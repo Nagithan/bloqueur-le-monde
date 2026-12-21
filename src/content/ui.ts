@@ -18,9 +18,9 @@ export function toast(message: string, theme: 'light' | 'dark', undo?: () => Pro
   const box = el('div', { class: 'toast', role: 'status', 'aria-live': 'polite', tabindex: '-1' }, el('p', {}, message));
   const close = () => { host.remove(); if (toastHost === host) toastHost = undefined; };
   const actions = el('div', { class: 'tools' });
-  if (undo) { const cancel = button('Annuler', () => { cancel.disabled = true; void undo().then(close).catch(error => { cancel.disabled = false; box.querySelector('p')!.textContent = error.message; }); }, 'text-button'); actions.append(cancel); }
-  if (details) actions.append(button('Commentateurs masqués', details, 'text-button'));
-  actions.append(button('Fermer', close, 'text-button')); box.append(actions); shadow.append(box); document.body.append(host); toastHost = host;
+  if (undo) { const cancel = button('Annuler', () => { cancel.disabled = true; void undo().then(close).catch(error => { cancel.disabled = false; box.querySelector('p')!.textContent = error.message; }); }, 'text-button', 'undo'); actions.append(cancel); }
+  if (details) actions.append(button('Commentateurs masqués', details, 'text-button', 'settings'));
+  actions.append(button('Fermer', close, 'text-button', 'close')); box.append(actions); shadow.append(box); document.body.append(host); toastHost = host;
   // Do not destroy a focused action while the reader is using it.
   setTimeout(() => { if (!shadow.activeElement) close(); }, undo ? 15000 : 10000);
   if (undo) box.focus({ preventScroll: true });
@@ -42,11 +42,11 @@ export function openManager(client: Client, opener?: HTMLElement, hostTheme?: 'l
     manager.showError(error.message);
     const reset = button('Réinitialiser les données locales', () => {
       void (async () => {
-        if (await confirmAction('Réinitialiser les données locales ?', 'Vos choix personnels seront effacés.', 'Réinitialiser', reset, themeOf(document.body))) {
+        if (await confirmAction('Réinitialiser les données locales ?', 'Vos choix personnels seront effacés.', 'Réinitialiser', 'trash', reset, themeOf(document.body))) {
           try { await client.send({ type: 'reset' }); reset.remove(); } catch (failure) { manager.showError(failure instanceof Error ? failure.message : 'Échec de la réinitialisation.'); }
         }
       })();
-    });
+    }, 'button', 'trash');
     modal.body.append(reset);
   });
 }
@@ -57,7 +57,7 @@ export function blockComment(client: Client, view: CommentView, opener: HTMLElem
   if (!view.author.id) modal.body.append(el('p', { class: 'hint' }, 'Les commentaires portant exactement ce pseudonyme seront masqués. Les homonymes sont concernés.'));
   modal.body.append(el('p', { class: 'hint' }, 'Ses commentaires et leurs réponses seront masqués sur ce profil Chrome.'));
   const error = el('p', { class: 'status error', role: 'alert' });
-  const cancel = button('Annuler', () => modal.close());
+  const cancel = button('Annuler', () => modal.close(), 'button', 'close');
   const confirm = button('Bloquer cet utilisateur', () => {
     const previous = client.snapshot?.state.personalRules.find(rule => identityKey(rule.identity) === identityKey(identity)) ?? null;
     const rule: Rule = { identity, label: view.author.name, decision: 'block' };
@@ -66,6 +66,6 @@ export function blockComment(client: Client, view: CommentView, opener: HTMLElem
       modal.close();
       toast(`Les commentaires de ${view.author.name} sont masqués.`, theme, async () => { await client.send({ type: 'rule', identity, rule: previous, expected: rule }); }, () => openManager(client, undefined, theme));
     }).catch(failure => { confirm.disabled = false; error.textContent = failure.message; });
-  }, 'button primary');
+  }, 'button primary', 'block');
   modal.body.append(error, el('div', { class: 'dialog-actions' }, cancel, confirm)); cancel.focus();
 }

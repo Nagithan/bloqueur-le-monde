@@ -1,7 +1,7 @@
 import { MAX_IMPORT_BYTES, applyImport, exportData, identityKey, normalizeName, parseImport, validateIdentity } from '../core/model.ts';
 import type { Entry, Rule, Settings, Snapshot } from '../core/model.ts';
 import type { Client } from './client.ts';
-import { activeElement, button, el, userEvent } from './dom.ts';
+import { activeElement, button, el, icon, userEvent } from './dom.ts';
 import { confirmAction } from './modal.ts';
 
 export class Manager {
@@ -19,7 +19,7 @@ export class Manager {
   constructor(private client: Client) {
     const left = el('section', {}, el('div', { class: 'section-title' }, this.count), el('label', { class: 'field search' }, el('span', { class: 'visually-hidden' }, 'Rechercher un commentateur'), this.search));
     const name = el('input', { class: 'input', type: 'text', maxlength: '256', placeholder: 'Pseudonyme exact', required: '', autocomplete: 'off', 'aria-label': 'Pseudonyme à masquer' });
-    const add = el('button', { type: 'submit', class: 'button primary' }, 'Masquer');
+    const add = el('button', { type: 'submit', class: 'button primary' }, icon('plus'), 'Masquer');
     const form = el('form', { class: 'add-form' }, el('label', { class: 'field' }, 'Ajouter un commentateur', name), add);
     const addPreview = el('div', { class: 'import-preview', hidden: '' });
     const existing = (value: string) => {
@@ -42,8 +42,8 @@ export class Manager {
         const confirm = button('Confirmer le masquage', () => {
           if (showExisting(identity.value)) return;
           void this.run(async () => { await client.send({ type: 'rule', identity, rule: { identity, label: identity.value, decision: 'block' } }); name.value = ''; addPreview.hidden = true; }, 'Commentateur masqué.');
-        }, 'button primary');
-        const cancel = button('Annuler', () => { addPreview.hidden = true; name.focus(); });
+        }, 'button primary', 'block');
+        const cancel = button('Annuler', () => { addPreview.hidden = true; name.focus(); }, 'button', 'close');
         addPreview.replaceChildren(el('h3', {}, 'Vérifier le pseudonyme'), el('p', { class: 'rule-name' }, identity.value), el('p', { class: 'hint' }, 'Les commentaires portant exactement ce pseudonyme et toutes leurs réponses seront masqués sur ce profil Chrome, homonymes compris.'), el('div', { class: 'tools' }, cancel, confirm));
         addPreview.hidden = false; cancel.focus();
       } catch (error) { this.showError(error instanceof Error ? error.message : 'Pseudonyme invalide.'); }
@@ -57,8 +57,8 @@ export class Manager {
     const input = el('input', { type: 'file', accept: '.json,application/json', hidden: '', 'aria-label': 'Importer les préférences' });
     // Reading a file only builds a preview. Saving still requires a trusted click.
     input.addEventListener('change', () => { const file = input.files?.[0]; if (file) void this.readFile(file); input.value = ''; });
-    const tools = el('section', { class: 'settings-section' }, el('h2', {}, 'Sauvegarde'), el('div', { class: 'tools' }, button('Exporter', () => this.export(), 'button small'), button('Importer', () => input.click(), 'button small')), input);
-    const reset = button('Effacer mes données', () => { void this.reset(reset); }, 'text-button');
+    const tools = el('section', { class: 'settings-section' }, el('h2', {}, 'Sauvegarde'), el('div', { class: 'tools' }, button('Exporter', () => this.export(), 'button small', 'download'), button('Importer', () => input.click(), 'button small', 'upload')), input);
+    const reset = button('Effacer mes données', () => { void this.reset(reset); }, 'text-button', 'trash');
     const aside = el('aside', { 'aria-label': 'Sauvegarde et données' }, tools, reset);
     this.element.append(general, this.status, this.preview, el('div', { class: 'manager-grid' }, left, aside));
     this.unsubscribe = client.subscribe(snapshot => {
@@ -95,13 +95,10 @@ export class Manager {
       remove.setAttribute('aria-label', `Ne plus masquer ${entry.label}`);
       remove.setAttribute('title', `Ne plus masquer ${entry.label}`);
       remove.setAttribute('data-focus-key', key);
-      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('width', '20'); icon.setAttribute('height', '20'); icon.setAttribute('fill', 'none'); icon.setAttribute('stroke', 'currentColor'); icon.setAttribute('stroke-width', '1.5'); icon.setAttribute('stroke-linecap', 'round'); icon.setAttribute('stroke-linejoin', 'round'); icon.setAttribute('aria-hidden', 'true');
-      const path = document.createElementNS(icon.namespaceURI, 'path');
-      path.setAttribute('d', 'M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6'); icon.append(path); remove.append(icon);
+      remove.append(icon('trash', 20));
       this.list.append(el('li', { class: 'rule-row' }, el('p', { class: 'rule-name' }, entry.label), remove));
     }
-    if (rows.length > this.shown) this.list.append(el('li', { class: 'empty' }, button(`Afficher les ${Math.min(100, rows.length - this.shown)} suivants`, () => { this.shown += 100; this.renderList(); })));
+    if (rows.length > this.shown) this.list.append(el('li', { class: 'empty' }, button(`Afficher les ${Math.min(100, rows.length - this.shown)} suivants`, () => { this.shown += 100; this.renderList(); }, 'button', 'more')));
     if (!rows.length) this.list.append(el('li', { class: 'empty' }, query ? 'Aucun commentateur ne correspond à cette recherche.' : 'Aucun commentateur masqué.'));
     if (focus) [...this.list.querySelectorAll<HTMLElement>('[data-focus-key]')].find(node => node.getAttribute('data-focus-key') === focus)?.focus({ preventScroll: true });
   }
@@ -122,19 +119,19 @@ export class Manager {
       this.preview.replaceChildren(el('h3', {}, 'Prévisualisation de l’import'), el('p', {}, `${data.personalRules.length} règles dans le fichier : ${added} nouvelles et ${data.personalRules.length - added} déjà présentes. La fusion conservera ${merged.personalRules.length} règles et vos réglages actuels.`), el('p', { class: 'hint' }, 'Remplacer rétablit exactement les choix et réglages du fichier. Rien n’est modifié avant votre confirmation.'));
       const apply = (mode: 'merge' | 'replace', opener: HTMLElement) => {
         void (async () => {
-          if (mode === 'replace' && !await confirmAction('Remplacer vos préférences ?', 'Vos choix personnels et réglages seront remplacés par ceux du fichier. Pensez à exporter les préférences actuelles.', 'Remplacer', opener, this.currentTheme())) { this.status.classList.remove('error'); this.status.textContent = 'Import annulé. Aucune préférence modifiée.'; return; }
+          if (mode === 'replace' && !await confirmAction('Remplacer vos préférences ?', 'Vos choix personnels et réglages seront remplacés par ceux du fichier. Pensez à exporter les préférences actuelles.', 'Remplacer', 'replace', opener, this.currentTheme())) { this.status.classList.remove('error'); this.status.textContent = 'Import annulé. Aucune préférence modifiée.'; return; }
           await this.run(async () => { await this.client.send({ type: 'import', text, mode, revision }); this.preview.hidden = true; }, 'Import terminé.');
         })();
       };
-      const merge = button('Fusionner', () => apply('merge', merge), 'button primary');
-      const replace = button('Remplacer', () => apply('replace', replace));
-      this.preview.append(el('div', { class: 'tools' }, merge, replace, button('Annuler', () => { this.preview.hidden = true; })));
+      const merge = button('Fusionner', () => apply('merge', merge), 'button primary', 'merge');
+      const replace = button('Remplacer', () => apply('replace', replace), 'button', 'replace');
+      this.preview.append(el('div', { class: 'tools' }, merge, replace, button('Annuler', () => { this.preview.hidden = true; }, 'button', 'close')));
       this.preview.hidden = false; merge.focus();
     } catch (error) { this.showError(error instanceof Error ? error.message : 'Impossible de lire le fichier.'); }
   }
   private currentTheme(): 'light' | 'dark' { const root = this.element.getRootNode(); return (root instanceof ShadowRoot ? root.host.getAttribute('data-theme') : document.body.getAttribute('data-theme')) === 'dark' ? 'dark' : 'light'; }
   private async reset(opener: HTMLElement): Promise<void> {
-    if (!await confirmAction('Effacer vos données ?', 'Vos choix personnels seront effacés et les réglages par défaut rétablis. La liste communautaire sera de nouveau active.', 'Effacer et réinitialiser', opener, this.currentTheme())) return;
+    if (!await confirmAction('Effacer vos données ?', 'Vos choix personnels seront effacés et les réglages par défaut rétablis. La liste communautaire sera de nouveau active.', 'Effacer et réinitialiser', 'trash', opener, this.currentTheme())) return;
     await this.run(async () => { await this.client.send({ type: 'reset' }); this.preview.hidden = true; }, 'Vos choix ont été effacés et les réglages réinitialisés.');
   }
 }

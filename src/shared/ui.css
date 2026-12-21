@@ -58,8 +58,10 @@ p { max-width:72ch; }
 .button.primary { background:var(--blm-button); border-color:var(--blm-button); color:var(--blm-on-button); }
 .button.primary:hover { filter:brightness(.93); }
 .button.small { font-size:13px; min-height:34px; padding:6px 10px; }
-.text-button { border:0; background:transparent; color:var(--blm-accent); padding:4px 2px; text-decoration:underline; text-underline-offset:3px; }
+.text-button { display:inline-flex; align-items:center; gap:6px; border:0; background:transparent; color:var(--blm-accent); padding:4px 2px; text-underline-offset:3px; }
+.text-button:hover { text-decoration:underline; }
 .text-button:hover { text-decoration-thickness:2px; }
+.blm-icon { flex:none; }
 .rule-list { padding:0; margin:0; list-style:none; border-top:1px solid var(--blm-line); }
 .rule-row { display:grid; grid-template-columns:minmax(0,1fr) 40px; align-items:center; gap:16px; padding:10px 0; border-bottom:1px solid var(--blm-line); }
 .rule-name { overflow-wrap:anywhere; }
