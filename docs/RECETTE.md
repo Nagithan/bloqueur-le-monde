@@ -1,3 +1,13 @@
+# Recette de la version 1.2.0
+
+Vérifications du 21 décembre 2026 dans Brave sur macOS. Le contrôle statique du paquet, le typage, les tests du moteur, l’intégration avec axe et la mesure de charge passent. La discussion fictive couvre les réponses imbriquées et tardives, les séparateurs en début, milieu et fin de liste, ainsi que la restauration des brouillons et des règles indépendantes.
+
+Sur un article du Monde, blocage temporaire d’un commentaire principal puis d’une réponse intermédiaire. Les descendants disparaissent et les autres branches restent accessibles. L’annulation rétablit le fil dans son état déplié. Les captures publiques utilisent uniquement la discussion fictive.
+
+Le [relevé 1.2.0](recette-1.2.0.json) consigne les résultats détaillés.
+
+---
+
 # Recette de la version 1.1.0
 
 Vérifications du 16 novembre 2026 : 10 tests du moteur, 19 scénarios d’intégration du paquet réel, axe sans violation en clair/sombre, largeur 320 px, import/export, exceptions persistantes après suppression par corbeille, erreurs de stockage et modifications tardives du DOM. Le contrôle statique du paquet et du typage passe. Les rapports locaux détaillés se trouvent dans `output/test-results/`.

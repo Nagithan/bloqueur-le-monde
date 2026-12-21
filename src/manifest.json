@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bloqueur Le Monde",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minimum_chrome_version": "120",
   "description": "Masquez les commentaires d’auteurs choisis sur Le Monde. Préférences locales, liste modifiable, sans envoi de données.",
   "permissions": ["storage"],

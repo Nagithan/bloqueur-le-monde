@@ -1,14 +1,14 @@
-# Dossier de publication 1.1.0
+# Dossier de publication 1.2.0
 
 La publication Chrome Web Store attend la validation explicite de l’utilisateur. Ne pas envoyer la version en revue ni la mettre en ligne automatiquement.
 
 ## Pièces préparées
 
-- `release/bloqueur-le-monde-1.1.0.zip` : paquet complet, manifeste à la racine.
+- `release/bloqueur-le-monde-1.2.0.zip` : paquet complet, manifeste à la racine.
 - `release/SHA256SUMS.txt` : empreinte du ZIP.
-- `release/dossier-chrome-web-store-1.1.0.zip` : ensemble des pièces ci-dessous et du paquet. Décompresser ce dossier ; seul `bloqueur-le-monde-1.1.0.zip` est destiné au chargeur du Store.
+- `release/dossier-chrome-web-store-1.2.0.zip` : ensemble des pièces ci-dessous et du paquet. Décompresser ce dossier ; seul `bloqueur-le-monde-1.2.0.zip` est destiné au chargeur du Store.
 - `dist/icons/128.png` : icône du Store, issue du SVG original.
-- `store/assets/01-commentaires-1280x800.png` : filtrage et réponses conservées, données fictives.
+- `store/assets/01-commentaires-1280x800.png` : discussion après masquage des sous-fils, données fictives.
 - `store/assets/02-reglages-1280x800.png` : gestion des préférences.
 - `store/assets/03-confirmation-1280x800.png` : confirmation de blocage.
 - `store/fiche-fr.md` : nom, descriptions et liens.

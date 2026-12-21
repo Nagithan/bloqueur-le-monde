@@ -1,5 +1,12 @@
 # Historique
 
+## 1.2.0 — 21 décembre 2026
+
+- Masquage complet des commentaires bloqués et de leurs réponses directes ou imbriquées.
+- Disparition des commandes de dépliage et des séparateurs orphelins. L’accueil du Monde reste natif et la discussion n’affiche plus de compteur de masquage.
+- Ajout d’icônes aux actions de blocage, de confirmation, d’annulation et de gestion des préférences.
+- Vérification dans Brave sur une discussion de démonstration et sur Le Monde.
+
 ## 1.1.0 — 16 novembre 2026
 
 - Compteur intégré au composant de bienvenue natif, sans dépendance à son texte et sans encart supplémentaire.

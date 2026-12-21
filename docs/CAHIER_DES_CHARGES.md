@@ -62,7 +62,7 @@ Le clic ouvre une modale contenant exactement la question :
 
 > Masquer ce commentaire et tous les futurs commentaires de cet auteur ?
 
-Le pseudonyme est affiché séparément pour vérifier le choix. Les actions sont **« Annuler »** et **« Bloquer cet utilisateur »**. La modale précise : « Ce masquage s’applique sur ce profil Chrome. »
+Le pseudonyme est affiché séparément pour vérifier le choix. Les actions sont **« Annuler »** et **« Bloquer cet utilisateur »**. La modale indique que le masquage concerne les commentaires et leurs réponses sur le profil du navigateur.
 
 Si seul le pseudonyme est disponible comme identité, ajouter : « Les commentaires portant exactement ce pseudonyme seront masqués. » Cette précision couvre les homonymes et la limite face aux changements de pseudonyme.
 

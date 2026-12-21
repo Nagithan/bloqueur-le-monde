@@ -2,9 +2,9 @@
 
 Projet d’extension Chrome indépendante pour masquer localement les commentaires d’auteurs choisis sur `www.lemonde.fr`.
 
-**Version 1.1.0 — interface simplifiée le 16 novembre 2026.** Extension Manifest V3 complète, compilable et installable localement, testée dans Chromium. Les sélecteurs hôtes ont été inspectés sur Le Monde ; la recette manuelle de la version 1.0.0 reste documentée. La publication sur le Chrome Web Store reste soumise à la validation de l’éditeur ; aucune soumission automatique n’est effectuée.
+**Version 1.2.0 — 21 décembre 2026.** Extension Manifest V3 installable localement, testée dans Brave sur Le Monde. Le masquage s’applique au commentaire et à toutes ses réponses.
 
-La [release 1.0.0](https://github.com/Nagithan/bloqueur-le-monde/releases/tag/v1.0.0) reste disponible. Pour construire le paquet 1.1.0, utiliser `npm run package`. Voir la [recette](docs/RECETTE.md) avant diffusion.
+Télécharger la [release 1.2.0](https://github.com/Nagithan/bloqueur-le-monde/releases/tag/v1.2.0) ou construire le paquet avec `npm run package`. Les vérifications figurent dans la [recette](docs/RECETTE.md).
 
 ## Installer ou construire
 
